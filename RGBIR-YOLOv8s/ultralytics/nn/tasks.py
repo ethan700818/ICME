@@ -13,7 +13,7 @@ from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, SPP, SPPF, Bottlenec
                                     Classify, Concat, Conv, Conv2, ConvTranspose, Detect, DWConv, DWConvTranspose2d,
                                     FeatureSelect, Focus, GhostBottleneck, GhostConv, HGBlock, HGStem, OBB, Pose,
                                     RepC3, RepConv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
-                                    RGBIRDualBackboneCMSSCMDMKP, RTDETRDecoder,
+                                    RTDETRDecoder,
                                     Segment)
 from ultralytics.utils import DEFAULT_CFG_DICT, DEFAULT_CFG_KEYS, LOGGER, colorstr, emojis, yaml_load
 from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml

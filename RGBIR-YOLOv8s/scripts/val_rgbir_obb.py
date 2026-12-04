@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate or test the CM-SSCM + DMKP RGB-IR OBB model."""
+"""Validate or test the Dual-Stream YOLOv8s RGB-IR OBB baseline model."""
 
 from __future__ import annotations
 
@@ -24,9 +24,8 @@ from numpy._core.multiarray import scalar as numpy_scalar
 from ultralytics import YOLO
 from ultralytics.data.build import _resolve_data_path, resolve_ir_path
 from ultralytics.data.utils import IMG_FORMATS
-from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, CrossModalSpatialSemanticComplementaryMapping,
-                                    DFL, DirectionalMultiKernelPerception, FeatureSelect, OBB,
-                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, RGBIRDualBackboneCMSSCMDMKP, SPPF)
+from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, DFL, FeatureSelect, OBB,
+                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, SPPF)
 from ultralytics.nn.tasks import OBBModel
 from ultralytics.utils import IterableSimpleNamespace
 from ultralytics.utils.loss import RotatedBboxLoss, v8OBBLoss
@@ -40,9 +39,8 @@ WEIGHT_CANDIDATES = ('best.pt', 'hongwai_best.pt', 'last.pt')
 def register_safe_globals() -> None:
     if hasattr(torch.serialization, 'add_safe_globals'):
         torch.serialization.add_safe_globals([
-            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline, RGBIRDualBackboneCMSSCMDMKP,
-            CrossModalSpatialSemanticComplementaryMapping, DirectionalMultiKernelPerception,
-            FeatureSelect, C2f, Bottleneck, SPPF,            Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
+            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+            FeatureSelect, C2f, Bottleneck, SPPF, Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
             torch.nn.Conv2d, torch.nn.ModuleList, torch.nn.BCEWithLogitsLoss, torch.nn.Upsample, torch.nn.SiLU,
             torch.nn.MaxPool2d, torch.nn.Sequential, torch.nn.BatchNorm2d, torch.nn.AdaptiveAvgPool2d,
             torch.nn.Identity, torch.nn.Sigmoid, numpy_scalar, np.ndarray, np.dtype,
@@ -116,7 +114,7 @@ def print_resolved_split(data_path: str, split: str) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Validate or test the CM-SSCM + DMKP RGB-IR OBB model.')
+    parser = argparse.ArgumentParser(description='Validate or test the Dual-Stream YOLOv8s RGB-IR OBB baseline model.')
     parser.add_argument('--model', required=True, help='Checkpoint path or training run directory.')
     parser.add_argument('--data', default=str(DEFAULT_DATA), help='Dataset YAML path.')
     parser.add_argument('--imgsz', type=int, default=640)

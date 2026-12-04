@@ -206,11 +206,8 @@ def main():
         backbone = model.model[0]
         model_info['backbone'] = dict(
             class_name=type(backbone).__name__,
-            use_cm_sscm=getattr(backbone, 'use_cm_sscm', None),
-            use_dmkp=getattr(backbone, 'use_dmkp', None),
-            fusion=type(getattr(backbone, 'fusion', None)).__name__,
-            cm_sscm_count=len(getattr(backbone, 'cm_sscm', [])),
-            refinement=type(backbone._modules.get('dmkp', backbone._modules.get('da_mkp'))).__name__,
+            fusion_mode=getattr(backbone, 'fusion_mode', None),
+            out_channels=getattr(backbone, 'out_channels', None),
         )
         del probe, decoded
         metadata['models'].append(model_info)

@@ -13,19 +13,17 @@ torch.onnx.export(m, x, f)
 os.system(f'onnxsim {f} {f} && open {f}')
 """
 
-from .block import (C1, C2, C3, C3TR, DFL, CrossModalSpatialSemanticComplementaryMapping,
-                    DirectionalMultiKernelPerception, FeatureSelect, SPP, SPPF, Bottleneck, BottleneckCSP, C2f,
+from .block import (C1, C2, C3, C3TR, DFL, FeatureSelect, SPP, SPPF, Bottleneck, BottleneckCSP, C2f,
                     C3Ghost, C3x, GhostBottleneck, HGBlock, HGStem, Proto, RGBIRDualBackbone,
-                    RGBIRDualBackboneBaseline, RGBIRDualBackboneCMSSCMDMKP, RepC3)
+                    RGBIRDualBackboneBaseline, RepC3)
 from .conv import (CBAM, ChannelAttention, Concat, Conv, Conv2, ConvTranspose, DWConv, DWConvTranspose2d, Focus,
                    GhostConv, LightConv, RepConv, SpatialAttention)
 from .head import Classify, Detect, OBB, Pose, RTDETRDecoder, Segment
 from .transformer import (AIFI, MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer, LayerNorm2d,
                           MLPBlock, MSDeformAttn, TransformerBlock, TransformerEncoderLayer, TransformerLayer)
 
-__all__ = ('Conv', 'Conv2', 'CrossModalSpatialSemanticComplementaryMapping',
-           'DirectionalMultiKernelPerception', 'FeatureSelect', 'LightConv', 'RepConv', 'RGBIRDualBackbone',
-           'RGBIRDualBackboneBaseline', 'RGBIRDualBackboneCMSSCMDMKP',
+__all__ = ('Conv', 'Conv2', 'FeatureSelect', 'LightConv', 'RepConv', 'RGBIRDualBackbone',
+           'RGBIRDualBackboneBaseline',
            'DWConv', 'DWConvTranspose2d', 'ConvTranspose', 'Focus', 'GhostConv', 'ChannelAttention',
            'SpatialAttention', 'CBAM', 'Concat', 'TransformerLayer',
            'TransformerBlock', 'MLPBlock', 'LayerNorm2d', 'DFL', 'HGBlock', 'HGStem', 'SPP', 'SPPF', 'C1', 'C2', 'C3',

@@ -1,4 +1,4 @@
-# Direct runtime dependencies for CMDP-Net.
+# Direct runtime dependencies for RGBIR-YOLOv8s Baseline.
 # Install the PyTorch build matching your operating system and CUDA runtime.
 numpy>=1.23
 torch>=2.0

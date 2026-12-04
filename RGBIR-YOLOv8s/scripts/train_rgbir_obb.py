@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the CM-SSCM + DMKP RGB-IR OBB model."""
+"""Train the Dual-Stream YOLOv8s RGB-IR OBB baseline model."""
 
 from __future__ import annotations
 
@@ -17,9 +17,8 @@ import torch
 from numpy._core.multiarray import scalar as numpy_scalar
 
 from ultralytics import YOLO
-from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, CrossModalSpatialSemanticComplementaryMapping,
-                                    DFL, DirectionalMultiKernelPerception, FeatureSelect, OBB,
-                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, RGBIRDualBackboneCMSSCMDMKP, SPPF)
+from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, DFL, FeatureSelect, OBB,
+                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, SPPF)
 from ultralytics.nn.tasks import OBBModel
 from ultralytics.utils import IterableSimpleNamespace
 from ultralytics.utils.loss import RotatedBboxLoss, v8OBBLoss
@@ -51,9 +50,8 @@ def str_to_bool(value: str | bool) -> bool:
 def register_safe_globals() -> None:
     if hasattr(torch.serialization, 'add_safe_globals'):
         torch.serialization.add_safe_globals([
-            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline, RGBIRDualBackboneCMSSCMDMKP,
-            CrossModalSpatialSemanticComplementaryMapping, DirectionalMultiKernelPerception,
-            FeatureSelect, C2f, Bottleneck, SPPF,            Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
+            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+            FeatureSelect, C2f, Bottleneck, SPPF, Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
             torch.nn.Conv2d, torch.nn.ModuleList, torch.nn.BCEWithLogitsLoss, torch.nn.Upsample, torch.nn.SiLU,
             torch.nn.MaxPool2d, torch.nn.Sequential, torch.nn.BatchNorm2d, torch.nn.AdaptiveAvgPool2d,
             torch.nn.Identity, torch.nn.Sigmoid, numpy_scalar, np.ndarray, np.dtype,
@@ -70,7 +68,7 @@ def normalize_device(device: str) -> str:
     return requested
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Train the CM-SSCM + DMKP RGB-IR OBB model.')
+    parser = argparse.ArgumentParser(description='Train the Dual-Stream YOLOv8s RGB-IR OBB baseline model.')
     parser.add_argument('--model', default=str(DEFAULT_MODEL), help='Model YAML or checkpoint path.')
     parser.add_argument('--data', default=str(DEFAULT_DATA), help='Dataset YAML path.')
     parser.add_argument('--epochs', type=int, default=100)

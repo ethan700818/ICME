@@ -215,8 +215,8 @@ def merge_equals_args(args: List[str]) -> List[str]:
 
 
 def handle_yolo_hub(args: List[str]) -> None:
-    """Raise a clear error because HUB integration is not shipped with CMDP-Net."""
-    raise RuntimeError("Ultralytics HUB commands are not included in this CMDP-Net release.")
+    """Raise a clear error because HUB integration is not shipped with this repository."""
+    raise RuntimeError("Ultralytics HUB commands are not included in this RGBIR-YOLOv8s repository.")
 
 def handle_yolo_settings(args: List[str]) -> None:
     """

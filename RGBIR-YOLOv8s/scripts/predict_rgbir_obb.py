@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run paired RGB-IR OBB inference with CM-SSCM + DMKP."""
+"""Run paired RGB-IR OBB inference with Dual-Stream YOLOv8s."""
 
 from __future__ import annotations
 
@@ -20,9 +20,8 @@ from numpy._core.multiarray import scalar as numpy_scalar
 
 from ultralytics.engine.results import Results
 from ultralytics.nn.autobackend import AutoBackend
-from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, CrossModalSpatialSemanticComplementaryMapping,
-                                    DFL, DirectionalMultiKernelPerception, FeatureSelect, OBB,
-                                    RGBIRDualBackbone, RGBIRDualBackboneCMSSCMDMKP, SPPF)
+from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, DFL, FeatureSelect, OBB,
+                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, SPPF)
 from ultralytics.nn.tasks import OBBModel
 from ultralytics.utils import IterableSimpleNamespace, ops
 from ultralytics.utils.checks import check_imgsz
@@ -37,9 +36,8 @@ IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff'}
 def register_safe_globals() -> None:
     if hasattr(torch.serialization, 'add_safe_globals'):
         torch.serialization.add_safe_globals([
-            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneCMSSCMDMKP,
-            CrossModalSpatialSemanticComplementaryMapping, DirectionalMultiKernelPerception,
-            FeatureSelect, C2f, Bottleneck, SPPF,            Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
+            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+            FeatureSelect, C2f, Bottleneck, SPPF, Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
             torch.nn.Conv2d, torch.nn.ModuleList, torch.nn.BCEWithLogitsLoss, torch.nn.Upsample, torch.nn.SiLU,
             torch.nn.MaxPool2d, torch.nn.Sequential, torch.nn.BatchNorm2d, torch.nn.AdaptiveAvgPool2d,
             torch.nn.Identity, torch.nn.Sigmoid, numpy_scalar, np.ndarray, np.dtype,
@@ -69,7 +67,7 @@ def resolve_model_path(model: str) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Run CM-SSCM + DMKP RGB-IR OBB inference.')
+    parser = argparse.ArgumentParser(description='Run Dual-Stream YOLOv8s RGB-IR OBB inference.')
     parser.add_argument('--model', required=True, help='Checkpoint or model YAML path (must be explicit).')
     parser.add_argument('--source', required=True, help='RGB image file or directory.')
     parser.add_argument('--source-ir', required=True, help='Paired infrared image file or directory.')
@@ -276,9 +274,9 @@ def main() -> None:
     model = AutoBackend(model_arg, device=device, fp16=args.half, fuse=True, verbose=True)
     imgsz = check_imgsz(args.imgsz, stride=model.stride, min_dim=2)
     first_layer = unwrap_first_layer(model)
-    if not isinstance(first_layer, RGBIRDualBackboneCMSSCMDMKP):
+    if not isinstance(first_layer, RGBIRDualBackbone):
         raise RuntimeError(
-            f'model first layer is {type(first_layer).__name__}; expected RGBIRDualBackboneCMSSCMDMKP'
+            f'model first layer is {type(first_layer).__name__}; expected RGBIRDualBackbone subclass'
         )
     print('PREDICT_RGBIR_FIRST_LAYER:', type(first_layer).__name__)
     save_dir = Path(args.project) / args.name

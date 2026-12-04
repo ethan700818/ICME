@@ -10,7 +10,7 @@ from ultralytics.nn.tasks import OBBModel
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_YAML = ROOT / 'ultralytics/cfg/models/v8/yolov8n-obb-rgbir-cmsscm-dmkp.yaml'
+MODEL_YAML = ROOT / 'ultralytics/cfg/models/v8/yolov8s-obb-rgbir-baseline.yaml'
 requires_cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA warmup path')
 
 
@@ -20,7 +20,7 @@ def test_cuda_warmup_uses_both_modalities_and_preserves_precision(fp16):
     ir_channels = 1
     cfg = yaml.safe_load(MODEL_YAML.read_text())
     cfg['nc'] = 9
-    cfg['backbone'][0][3].append(ir_channels)
+    cfg['backbone'][0][3][2] = ir_channels
     model = OBBModel(cfg, ch=3, verbose=False).eval()
     backend = AutoBackend(model, device=torch.device('cuda:0'), fp16=fp16, fuse=False, verbose=False)
     seen = []

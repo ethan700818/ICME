@@ -272,7 +272,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--output-root', type=Path,
                         default=Path('/root/autodl-tmp/DroneVehicle_polygon_clipped_labels_20260816'))
     parser.add_argument('--ground-truth-output', type=Path,
-                        default=Path('/root/FBRT/runs/obb/dronevehicle_cmsscm_damkp_mosaic05_seed42_retry01_test_vis_20260814/ground_truth'))
+                        default=ROOT / 'runs/obb/dronevehicle_ground_truth')
     parser.add_argument('--render-stems', nargs='+', default=['01148', '05409', '05491', '05667', '05671'])
     return parser.parse_args()
 

@@ -10,8 +10,7 @@ import torch.nn.functional as F
 from .conv import Conv, DWConv, GhostConv, LightConv, RepConv
 from .transformer import TransformerBlock
 
-__all__ = ('CrossModalSpatialSemanticComplementaryMapping', 'DFL', 'DirectionalMultiKernelPerception',
-           'FeatureSelect', 'HGBlock', 'HGStem', 'RGBIRDualBackbone', 'RGBIRDualBackboneCMSSCMDMKP',
+__all__ = ('DFL', 'FeatureSelect', 'HGBlock', 'HGStem', 'RGBIRDualBackbone', 'RGBIRDualBackboneBaseline',
            'SPP', 'SPPF', 'C1', 'C2', 'C3', 'C2f', 'C3x', 'C3TR', 'C3Ghost',
            'GhostBottleneck', 'Bottleneck', 'BottleneckCSP', 'Proto', 'RepC3')
 
@@ -202,122 +201,6 @@ class FeatureSelect(nn.Module):
         return x[self.index]
 
 
-class CrossModalSpatialSemanticComplementaryMapping(nn.Module):
-    """Reciprocally map spatial and semantic information between paired RGB and infrared features."""
-
-    def __init__(self, channels, semantic_ratio=0.75):
-        super().__init__()
-        if channels < 4:
-            raise ValueError(f'CM-SSCM requires at least 4 channels, got {channels}')
-        if not 0 < semantic_ratio < 1:
-            raise ValueError(f'semantic_ratio must be between 0 and 1, got {semantic_ratio}')
-
-        semantic_channels = int(round(channels * semantic_ratio))
-        semantic_channels = min(max(semantic_channels, 1), channels - 1)
-        spatial_channels = channels - semantic_channels
-        self.channels = channels
-        self.semantic_channels = semantic_channels
-        self.spatial_channels = spatial_channels
-
-        self.rgb_semantic = self._make_semantic_transform(semantic_channels, channels)
-        self.ir_semantic = self._make_semantic_transform(semantic_channels, channels)
-        self.rgb_spatial = Conv(spatial_channels, channels, 1, 1)
-        self.ir_spatial = Conv(spatial_channels, channels, 1, 1)
-        self.rgb_channel_guidance = self._make_channel_guidance(channels)
-        self.ir_channel_guidance = self._make_channel_guidance(channels)
-        self.rgb_spatial_guidance = self._make_spatial_guidance(channels)
-        self.ir_spatial_guidance = self._make_spatial_guidance(channels)
-        self.fuse = Conv(channels * 2, channels, 1, 1)
-        self.residual = Conv(channels, channels, 1, 1, act=False)
-
-    @staticmethod
-    def _make_semantic_transform(input_channels, output_channels):
-        return nn.Sequential(
-            Conv(input_channels, input_channels, 3, 1),
-            Conv(input_channels, input_channels, 3, 1),
-            Conv(input_channels, output_channels, 1, 1),
-        )
-
-    @staticmethod
-    def _make_channel_guidance(channels):
-        return nn.Sequential(
-            nn.Conv2d(channels, channels, 3, 1, 1, groups=channels, bias=False),
-            nn.AdaptiveAvgPool2d(1),
-            nn.Sigmoid(),
-        )
-
-    @staticmethod
-    def _make_spatial_guidance(channels):
-        return nn.Sequential(
-            nn.Conv2d(channels, 1, 1, 1, bias=False),
-            nn.BatchNorm2d(1),
-            nn.Sigmoid(),
-        )
-
-    def _transform(self, feature, semantic_transform, spatial_transform):
-        semantic, spatial = torch.split(feature, [self.semantic_channels, self.spatial_channels], dim=1)
-        return semantic_transform(semantic), spatial_transform(spatial)
-
-    def forward(self, rgb, ir=None):
-        """Fuse equal-shaped RGB and infrared features, or preserve RGB when infrared is unavailable."""
-        if ir is None:
-            return rgb
-        if rgb.shape != ir.shape:
-            raise ValueError(f'RGB and infrared features must have the same shape, got {rgb.shape} and {ir.shape}')
-        if rgb.ndim != 4 or rgb.shape[1] != self.channels:
-            raise ValueError(f'CM-SSCM expects BCHW features with {self.channels} channels, got {rgb.shape}')
-
-        rgb_semantic, rgb_spatial = self._transform(rgb, self.rgb_semantic, self.rgb_spatial)
-        ir_semantic, ir_spatial = self._transform(ir, self.ir_semantic, self.ir_spatial)
-        rgb_enhanced = (
-            rgb_semantic * self.ir_spatial_guidance(ir_spatial)
-            + rgb_spatial * self.ir_channel_guidance(ir_semantic)
-        )
-        ir_enhanced = (
-            ir_semantic * self.rgb_spatial_guidance(rgb_spatial)
-            + ir_spatial * self.rgb_channel_guidance(rgb_semantic)
-        )
-        fused = self.fuse(torch.cat((rgb_enhanced, ir_enhanced), dim=1))
-        return fused + self.residual((rgb + ir) * 0.5)
-
-
-class DirectionalMultiKernelPerception(nn.Module):
-    """Aggregate sequential multi-kernel and factorized directional depthwise responses."""
-
-    def __init__(self, channels):
-        super().__init__()
-        if channels < 1:
-            raise ValueError(f'DMKP requires a positive channel count, got {channels}')
-        self.channels = channels
-        self.dw3 = nn.Conv2d(channels, channels, 3, 1, 1, groups=channels, bias=False)
-        self.pw3 = Conv(channels, channels, 1, 1)
-        self.dw5 = nn.Conv2d(channels, channels, 5, 1, 2, groups=channels, bias=False)
-        self.pw5 = Conv(channels, channels, 1, 1)
-        self.dw7 = nn.Conv2d(channels, channels, 7, 1, 3, groups=channels, bias=False)
-        self.horizontal5 = nn.Conv2d(channels, channels, (1, 5), 1, (0, 2), groups=channels, bias=False)
-        self.vertical5 = nn.Conv2d(channels, channels, (5, 1), 1, (2, 0), groups=channels, bias=False)
-        self.horizontal7 = nn.Conv2d(channels, channels, (1, 7), 1, (0, 3), groups=channels, bias=False)
-        self.vertical7 = nn.Conv2d(channels, channels, (7, 1), 1, (3, 0), groups=channels, bias=False)
-        self.weight_generator = nn.Conv2d(channels * 5, 5, 1, 1)
-        self.project = Conv(channels, channels, 1, 1, act=False)
-
-    def forward(self, x):
-        """Refine one BCHW feature map while preserving its shape."""
-        if x.ndim != 4 or x.shape[1] != self.channels:
-            raise ValueError(f'DMKP expects BCHW features with {self.channels} channels, got {x.shape}')
-
-        response3 = self.dw3(x)
-        response5 = self.dw5(self.pw3(response3))
-        response7 = self.dw7(self.pw5(response5))
-        horizontal = (self.horizontal5(x) + self.horizontal7(x)) * 0.5
-        vertical = (self.vertical5(x) + self.vertical7(x)) * 0.5
-        responses = (response3, response5, response7, horizontal, vertical)
-        descriptor = torch.cat([F.adaptive_avg_pool2d(response, 1) for response in responses], dim=1)
-        weights = self.weight_generator(descriptor).softmax(dim=1)
-        combined = sum(response * weights[:, index:index + 1] for index, response in enumerate(responses))
-        return x + self.project(combined)
-
-
 class RGBIRDualBackbone(nn.Module):
     """YOLOv8-style dual RGB/IR backbone with P3/P4/P5 add fusion before the neck."""
 
@@ -398,38 +281,6 @@ class RGBIRDualBackboneBaseline(RGBIRDualBackbone):
             ]
         else:
             fused = [rgb_feat + ir_feat for rgb_feat, ir_feat in zip(rgb_feats, ir_feats)]
-        self.last_fused_shapes = [tuple(feature.shape) for feature in fused]
-        return fused
-
-
-class RGBIRDualBackboneCMSSCMDMKP(RGBIRDualBackbone):
-    """Dual RGB-IR backbone with CM-SSCM fusion at P3-P5 and DMKP refinement at P5."""
-
-    def __init__(self, c1, channels=(16, 32, 64, 128, 256), repeats=(1, 2, 2, 1), c_ir=1,
-                 semantic_ratios=(0.75, 0.75, 0.25)):
-        if len(semantic_ratios) != 3:
-            raise ValueError('CM-SSCM requires three semantic ratios for P3, P4, and P5')
-        super().__init__(c1, channels, repeats, c_ir)
-        output_channels = (channels[2], channels[3], channels[4])
-        self.semantic_ratios = tuple(semantic_ratios)
-        self.cm_sscm = nn.ModuleList([
-            CrossModalSpatialSemanticComplementaryMapping(channel, ratio)
-            for channel, ratio in zip(output_channels, self.semantic_ratios)
-        ])
-        self.dmkp = DirectionalMultiKernelPerception(output_channels[-1])
-
-    def forward(self, x):
-        """Return CM-SSCM fused P3/P4/P5 features with DMKP applied to P5."""
-        rgb, ir = self._split_input(x)
-        if ir is None:
-            raise ValueError('CM-SSCM + DMKP requires paired RGB and infrared inputs')
-        rgb_feats = self._forward_branch(rgb, self.rgb_stem, self.rgb_p3, self.rgb_p4, self.rgb_p5)
-        ir_feats = self._forward_branch(ir, self.ir_stem, self.ir_p3, self.ir_p4, self.ir_p5)
-        fused = [
-            mapping(rgb_feat, ir_feat)
-            for mapping, rgb_feat, ir_feat in zip(self.cm_sscm, rgb_feats, ir_feats)
-        ]
-        fused[-1] = self.dmkp(fused[-1])
         self.last_fused_shapes = [tuple(feature.shape) for feature in fused]
         return fused
 
