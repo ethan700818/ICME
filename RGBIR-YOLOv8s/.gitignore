@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+.conda/
+conda-env/
+site-packages/
+
+# Tooling and editor files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+*.swp
+*~
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Local datasets and experiment outputs
+*.log
+/.worktrees/
+/.codex_audit/
+/vedai_official_*/
+/datasets/
+/data/
+/runs/
+/outputs/
+/logs/
+/wandb/
+/mlruns/
+/checkpoints/
+*.cache
+
+# Model artifacts
+weights/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.weights
+*.onnx
+*.engine
+*.torchscript
+
+# OS files
+.DS_Store
+Thumbs.db

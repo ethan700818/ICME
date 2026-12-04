@@ -1,0 +1,19 @@
+# DroneVehicle RGB-IR YOLO-OBB configuration.
+# The bundled manifests retain the original paired-sample filtering and resolve
+# against <repository>/datasets/DroneVehicle.
+
+path: ../../..
+train: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_train_vi.txt
+val: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_val_vi.txt
+test: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_test_vi.txt
+ir_train: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_train_ir.txt
+ir_val: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_val_ir.txt
+ir_test: ultralytics/cfg/datasets/dronevehicle_rgbir_obb_test_ir.txt
+
+nc: 5
+names:
+  0: car
+  1: truck
+  2: bus
+  3: van
+  4: freight car

@@ -1,0 +1,19 @@
+path: /root/autodl-tmp/VEDAI_yolo_obb_512
+train: images/train
+val: images/val
+test: images/test
+ir_train: images_ir/train
+ir_val: images_ir/val
+ir_test: images_ir/test
+
+nc: 9
+names:
+  0: car
+  1: truck
+  2: tractor
+  3: camping
+  4: van
+  5: pickup
+  6: boat
+  7: plane
+  8: other

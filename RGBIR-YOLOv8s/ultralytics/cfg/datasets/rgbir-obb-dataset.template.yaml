@@ -1,0 +1,15 @@
+# Copy this file outside the repository and replace every placeholder.
+# RGB and infrared paths must contain exactly the same samples after sorting.
+# Set `nc` and `names` to the class mapping of the dataset split.
+
+path: /path/to/dataset
+train: path/to/rgb/train
+val: path/to/rgb/val
+test: path/to/rgb/test
+ir_train: path/to/infrared/train
+ir_val: path/to/infrared/val
+ir_test: path/to/infrared/test
+
+nc: 1
+names:
+  0: class_name
