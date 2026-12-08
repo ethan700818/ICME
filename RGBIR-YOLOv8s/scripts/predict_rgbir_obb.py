@@ -16,7 +16,10 @@ import cv2
 import numpy as np
 import torch
 
-from numpy._core.multiarray import scalar as numpy_scalar
+try:
+    from numpy._core.multiarray import scalar as numpy_scalar
+except ImportError:
+    from numpy.core.multiarray import scalar as numpy_scalar
 
 from ultralytics.engine.results import Results
 from ultralytics.nn.autobackend import AutoBackend

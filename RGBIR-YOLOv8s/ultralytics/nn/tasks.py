@@ -11,10 +11,9 @@ import torch.nn as nn
 
 from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, SPP, SPPF, Bottleneck, BottleneckCSP, C2f, C3Ghost, C3x,
                                     Classify, Concat, Conv, Conv2, ConvTranspose, Detect, DWConv, DWConvTranspose2d,
-                                    FeatureSelect, Focus, GhostBottleneck, GhostConv, HGBlock, HGStem, OBB, Pose,
-                                    RepC3, RepConv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
-                                    RTDETRDecoder,
-                                    Segment)
+                                    FeatureSelect, Focus, GhostBottleneck, GhostConv, HFGuidedUpsample, HGBlock, HGStem,
+                                    OBB, Pose, RepC3, RepConv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+                                    RGBIRDualBackboneRWFD, RTDETRDecoder, Segment)
 from ultralytics.utils import DEFAULT_CFG_DICT, DEFAULT_CFG_KEYS, LOGGER, colorstr, emojis, yaml_load
 from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml
 from ultralytics.utils.loss import v8ClassificationLoss, v8DetectionLoss, v8OBBLoss, v8PoseLoss, v8SegmentationLoss
@@ -220,7 +219,12 @@ class BaseModel(nn.Module):
         use_rgbir = 'img_ir' in batch and len(self.model) and isinstance(self.model[0], RGBIRDualBackbone)
         x = (batch['img'], batch['img_ir']) if use_rgbir else batch['img']
         preds = self.forward(x) if preds is None else preds
-        return self.criterion(preds, batch)
+        loss, loss_items = self.criterion(preds, batch)
+        if self.training and use_rgbir and hasattr(self.model[0], 'pop_aux_loss'):
+            aux_loss = self.model[0].pop_aux_loss()
+            if aux_loss is not None:
+                loss = loss + aux_loss * batch['img'].shape[0]
+        return loss, loss_items
 
     def init_criterion(self):
         raise NotImplementedError('compute_loss() needs to be implemented by task heads')
@@ -252,6 +256,8 @@ class DetectionModel(BaseModel):
             if len(self.model) and isinstance(self.model[0], RGBIRDualBackbone):
                 stride_probe = (stride_probe, torch.zeros(1, 1, s, s))
             m.stride = torch.tensor([s / x.shape[-2] for x in forward(stride_probe)])  # forward
+            if len(self.model) and hasattr(self.model[0], 'pop_aux_loss'):
+                self.model[0].pop_aux_loss()
             self.stride = m.stride
             m.bias_init()  # only run once
         else:
@@ -730,6 +736,10 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             c2 = [channels[2], channels[3], channels[4]]
         elif m is FeatureSelect:
             c2 = ch[f][args[0]] if isinstance(ch[f], (list, tuple)) else ch[f]
+        elif m is HFGuidedUpsample:
+            c_in, c_hf = ch[f[0]], ch[f[1]]
+            args = [c_in, c_hf, *args]
+            c2 = c_in
         elif m is AIFI:
             args = [ch[f], *args]
         elif m in (HGStem, HGBlock):
@@ -754,6 +764,8 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             c2 = ch[f]
 
         m_ = nn.Sequential(*(m(*args) for _ in range(n))) if n > 1 else m(*args)  # module
+        if isinstance(m_, RGBIRDualBackbone) and hasattr(m_, 'out_channels'):
+            c2 = list(m_.out_channels)
         t = str(m)[8:-2].replace('__main__.', '')  # module type
         m.np = sum(x.numel() for x in m_.parameters())  # number params
         m_.i, m_.f, m_.type = i, f, t  # attach index, 'from' index, type

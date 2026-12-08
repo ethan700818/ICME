@@ -5,7 +5,7 @@ import torch.nn as nn
 
 from .checks import check_version
 from .ops import xywhr2xyxy
-from .metrics import batch_probiou, bbox_iou
+from .metrics import batch_probiou, bbox_iou, probiou
 
 TORCH_1_10 = check_version(torch.__version__, '1.10.0')
 
@@ -314,6 +314,6 @@ class RotatedTaskAlignedAssigner(TaskAlignedAssigner):
 
         pd_boxes = pd_bboxes.unsqueeze(1).expand(-1, self.n_max_boxes, -1, -1)[mask_gt]
         gt_boxes = gt_bboxes.unsqueeze(2).expand(-1, -1, na, -1)[mask_gt]
-        overlaps[mask_gt] = batch_probiou(gt_boxes, pd_boxes).diag().clamp_(0)
+        overlaps[mask_gt] = probiou(gt_boxes, pd_boxes).squeeze(-1).clamp_(0)
         align_metric = bbox_scores.pow(self.alpha) * overlaps.pow(self.beta)
         return align_metric, overlaps

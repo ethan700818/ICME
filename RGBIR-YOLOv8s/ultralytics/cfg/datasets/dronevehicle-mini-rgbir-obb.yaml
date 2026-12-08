@@ -1,0 +1,18 @@
+# DroneVehicle_mini RGB-IR YOLO-OBB configuration (local/portable).
+# Resolves against <repository>/datasets/DroneVehicle_mini.
+
+path: ../../../datasets/DroneVehicle_mini
+train: train/image_vi
+val: val/image_vi
+test: test/image_vi
+ir_train: train/image_ir
+ir_val: val/image_ir
+ir_test: test/image_ir
+
+nc: 5
+names:
+  0: car
+  1: truck
+  2: bus
+  3: van
+  4: freight car

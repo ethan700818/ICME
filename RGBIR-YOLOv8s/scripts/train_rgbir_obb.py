@@ -14,11 +14,17 @@ if str(ROOT) not in sys.path:
 import numpy as np
 import torch
 
-from numpy._core.multiarray import scalar as numpy_scalar
+try:
+    from numpy._core.multiarray import scalar as numpy_scalar
+except ImportError:
+    from numpy.core.multiarray import scalar as numpy_scalar
 
 from ultralytics import YOLO
-from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, DFL, FeatureSelect, OBB,
-                                    RGBIRDualBackbone, RGBIRDualBackboneBaseline, SPPF)
+from ultralytics.nn.modules import (Bottleneck, C2f, Concat, Conv, DFL, FeatureSelect, HaarDWT2d, HaarIDWT2d,
+                                    HFGuidedUpsample, IRGaussianPinwheelAdapter, LightweightLinearCrossAttention, OBB,
+                                    ReliabilityGuidedWaveletFusion, ReliabilityWeightedMonoAuxDistill,
+                                    RGBFrequencyEdgeAdapter, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+                                    RGBIRDualBackboneRWFD, SPPF)
 from ultralytics.nn.tasks import OBBModel
 from ultralytics.utils import IterableSimpleNamespace
 from ultralytics.utils.loss import RotatedBboxLoss, v8OBBLoss
@@ -50,7 +56,10 @@ def str_to_bool(value: str | bool) -> bool:
 def register_safe_globals() -> None:
     if hasattr(torch.serialization, 'add_safe_globals'):
         torch.serialization.add_safe_globals([
-            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline,
+            OBBModel, Conv, RGBIRDualBackbone, RGBIRDualBackboneBaseline, RGBIRDualBackboneRWFD,
+            HaarDWT2d, HaarIDWT2d, IRGaussianPinwheelAdapter, RGBFrequencyEdgeAdapter,
+            LightweightLinearCrossAttention, ReliabilityGuidedWaveletFusion, HFGuidedUpsample,
+            ReliabilityWeightedMonoAuxDistill,
             FeatureSelect, C2f, Bottleneck, SPPF, Concat, DFL, OBB, v8OBBLoss, RotatedBboxLoss, RotatedTaskAlignedAssigner, IterableSimpleNamespace,
             torch.nn.Conv2d, torch.nn.ModuleList, torch.nn.BCEWithLogitsLoss, torch.nn.Upsample, torch.nn.SiLU,
             torch.nn.MaxPool2d, torch.nn.Sequential, torch.nn.BatchNorm2d, torch.nn.AdaptiveAvgPool2d,

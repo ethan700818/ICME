@@ -19,11 +19,17 @@ from .block import (C1, C2, C3, C3TR, DFL, FeatureSelect, SPP, SPPF, Bottleneck,
 from .conv import (CBAM, ChannelAttention, Concat, Conv, Conv2, ConvTranspose, DWConv, DWConvTranspose2d, Focus,
                    GhostConv, LightConv, RepConv, SpatialAttention)
 from .head import Classify, Detect, OBB, Pose, RTDETRDecoder, Segment
+from .rwfd import (HaarDWT2d, HaarIDWT2d, HFGuidedUpsample, IRGaussianPinwheelAdapter,
+                   LightweightLinearCrossAttention, ReliabilityGuidedWaveletFusion,
+                   ReliabilityWeightedMonoAuxDistill, RGBFrequencyEdgeAdapter, RGBIRDualBackboneRWFD)
 from .transformer import (AIFI, MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer, LayerNorm2d,
                           MLPBlock, MSDeformAttn, TransformerBlock, TransformerEncoderLayer, TransformerLayer)
 
 __all__ = ('Conv', 'Conv2', 'FeatureSelect', 'LightConv', 'RepConv', 'RGBIRDualBackbone',
-           'RGBIRDualBackboneBaseline',
+           'RGBIRDualBackboneBaseline', 'RGBIRDualBackboneRWFD',
+           'HaarDWT2d', 'HaarIDWT2d', 'IRGaussianPinwheelAdapter', 'RGBFrequencyEdgeAdapter',
+           'LightweightLinearCrossAttention', 'ReliabilityGuidedWaveletFusion', 'HFGuidedUpsample',
+           'ReliabilityWeightedMonoAuxDistill',
            'DWConv', 'DWConvTranspose2d', 'ConvTranspose', 'Focus', 'GhostConv', 'ChannelAttention',
            'SpatialAttention', 'CBAM', 'Concat', 'TransformerLayer',
            'TransformerBlock', 'MLPBlock', 'LayerNorm2d', 'DFL', 'HGBlock', 'HGStem', 'SPP', 'SPPF', 'C1', 'C2', 'C3',
